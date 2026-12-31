@@ -1,0 +1,16 @@
+name: bot-push
+on:
+  workflow_dispatch:
+    inputs: {branch: {required: true}, line: {required: true}}
+permissions: {contents: write}
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.branch }}"}
+      - env: {L: "${{ inputs.line }}"}
+        run: |
+          sed -i "s/^line $L\$/line $L bot/" b.txt
+          git -c user.name=bot -c user.email=bot@example.com commit -qam "test: bot change"
+          git push -q
